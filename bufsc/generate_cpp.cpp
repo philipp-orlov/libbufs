@@ -201,7 +201,7 @@ public:
 
 private:
     static std::string baseName(const std::string& path) {
-        const size_t slash = path.rfind('/');
+        const size_t slash = path.find_last_of("/\\");  // either separator: a Windows path may use both
         return slash == std::string::npos ? path : path.substr(slash + 1);
     }
 
@@ -664,7 +664,7 @@ std::string cppElementType(const Type& type) { return scalarCpp(type.base); }
 std::string generateCpp(const Schema& schema, const std::string& outDir) {
     const std::string text = Writer(schema).run();
     std::string stem = schema.mainFile;
-    const size_t slash = stem.rfind('/');
+    const size_t slash = stem.find_last_of("/\\");
     if (slash != std::string::npos)
         stem.erase(0, slash + 1);
     const size_t dot = stem.rfind('.');
