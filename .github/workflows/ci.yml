@@ -11,16 +11,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
         with:
-          repository: philipp-orlov/libcore
-          path: libcore
-          ref: main
+          submodules: true
       - name: Install tools
         run: sudo apt-get update && sudo apt-get install -y ninja-build
       - name: Configure
         run: >-
-          cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DBUFS_BUILD_FUZZ=ON -DBUFS_LIBCORE_DIR=$GITHUB_WORKSPACE/libcore -DCMAKE_BUILD_TYPE=Release  
+          cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DBUFS_BUILD_FUZZ=ON -DCMAKE_BUILD_TYPE=Release  
       - name: Build
         run: cmake --build build
       - name: Test
@@ -30,16 +27,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
         with:
-          repository: philipp-orlov/libcore
-          path: libcore
-          ref: main
+          submodules: true
       - name: Install tools
         run: sudo apt-get update && sudo apt-get install -y ninja-build
       - name: Configure
         run: >-
-          cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DBUFS_BUILD_FUZZ=ON -DBUFS_LIBCORE_DIR=$GITHUB_WORKSPACE/libcore -DCMAKE_BUILD_TYPE=Debug  "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer"
+          cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DBUFS_BUILD_FUZZ=ON -DCMAKE_BUILD_TYPE=Debug  "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer"
       - name: Build
         run: cmake --build build
       - name: Test
@@ -52,16 +46,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
         with:
-          repository: philipp-orlov/libcore
-          path: libcore
-          ref: main
+          submodules: true
       - name: Install tools
         run: sudo apt-get update && sudo apt-get install -y ninja-build
       - name: Configure
         run: >-
-          cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DBUFS_BUILD_FUZZ=OFF -DBUFS_LIBCORE_DIR=$GITHUB_WORKSPACE/libcore -DCMAKE_BUILD_TYPE=Debug  -DCMAKE_CXX_COMPILER=clang++ "-DCMAKE_CXX_FLAGS=-fsanitize=thread -fno-omit-frame-pointer"
+          cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DBUFS_BUILD_FUZZ=OFF -DCMAKE_BUILD_TYPE=Debug  -DCMAKE_CXX_COMPILER=clang++ "-DCMAKE_CXX_FLAGS=-fsanitize=thread -fno-omit-frame-pointer"
       - name: Build
         run: cmake --build build
       - name: Test

@@ -34,10 +34,13 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
     enable_testing()
 endif()
 
-# The schema compiler. Its front end (parser, checker, schema model) is libcore's libschema: a sibling checkout by
-# default, ignored when the including project already provides the target.
-set(BUFS_LIBCORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../libcore" CACHE PATH "Path to a libcore checkout")
+# The schema compiler. Its front end (parser, checker, schema model) is libcore's libschema: the git submodule in
+# deps/ by default, ignored when the including project already provides the target.
+set(BUFS_LIBCORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/libcore" CACHE PATH "Source directory of libcore")
 if(NOT TARGET core::schema)
+    if(NOT EXISTS "${BUFS_LIBCORE_DIR}/CMakeLists.txt")
+        message(FATAL_ERROR "${BUFS_LIBCORE_DIR} is empty. Run: git submodule update --init")
+    endif()
     set(CORE_BUILD_TESTS OFF CACHE BOOL "")
     add_subdirectory("${BUFS_LIBCORE_DIR}" libcore)
 endif()

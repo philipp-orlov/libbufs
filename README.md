@@ -274,6 +274,9 @@ Where it is not ahead:
 
 ## Building
 
+libcore is a git submodule in `deps/`. Run `git submodule update --init` after the clone. To build against another
+checkout of libcore, set `BUFS_LIBCORE_DIR`.
+
 ```bash
 cmake -S libbufs -B build && cmake --build build -j && (cd build && ctest)
 ```
