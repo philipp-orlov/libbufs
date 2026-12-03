@@ -6,15 +6,20 @@ find_package(Threads REQUIRED)
 target_link_libraries(bufs_test_bufs PRIVATE Threads::Threads)
 add_test(NAME bufs_round_trip COMMAND bufs_test_bufs)
 
-add_executable(bufs_test_shm test_shm.cpp)
-bufs_generate(bufs_test_shm SCHEMAS ${schemas}/ring.bufs)
-add_test(NAME bufs_shm COMMAND bufs_test_shm)
-set_tests_properties(bufs_shm PROPERTIES TIMEOUT 120)
+# bufs/shm.hpp waits on a Linux futex; bufs/local.hpp uses POSIX sockets with descriptor passing.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(bufs_test_shm test_shm.cpp)
+    bufs_generate(bufs_test_shm SCHEMAS ${schemas}/ring.bufs)
+    add_test(NAME bufs_shm COMMAND bufs_test_shm)
+    set_tests_properties(bufs_shm PROPERTIES TIMEOUT 120)
+endif()
 
-add_executable(bufs_test_local test_local.cpp)
-bufs_generate(bufs_test_local SCHEMAS ${schemas}/ring.bufs)
-add_test(NAME bufs_local COMMAND bufs_test_local)
-set_tests_properties(bufs_local PROPERTIES TIMEOUT 60)
+if(NOT WIN32)
+    add_executable(bufs_test_local test_local.cpp)
+    bufs_generate(bufs_test_local SCHEMAS ${schemas}/ring.bufs)
+    add_test(NAME bufs_local COMMAND bufs_test_local)
+    set_tests_properties(bufs_local PROPERTIES TIMEOUT 60)
+endif()
 
 foreach(version 1 2)
     add_executable(bufs_test_evolution_v${version} test_evolution.cpp)
@@ -61,7 +66,9 @@ bufs_generate(bufs_golden SCHEMAS ${CMAKE_CURRENT_SOURCE_DIR}/languages/kitchen.
 find_program(BUFS_PYTHON NAMES python3 python)
 find_program(BUFS_NODE node)
 find_program(BUFS_DOTNET dotnet HINTS $ENV{DOTNET_ROOT} $ENV{HOME}/.dotnet)
-set(BUFS_ESBUILD_HINTS ${CMAKE_CURRENT_SOURCE_DIR}/../ts/node_modules/.bin ${CMAKE_CURRENT_SOURCE_DIR}/../../librpc/ts/node_modules/.bin)
+# The native esbuild.exe first: on Windows, CMake cannot run the shell script in .bin.
+set(BUFS_ESBUILD_HINTS ${CMAKE_CURRENT_SOURCE_DIR}/../ts/node_modules/@esbuild/win32-x64 ${CMAKE_CURRENT_SOURCE_DIR}/../../librpc/ts/node_modules/@esbuild/win32-x64
+    ${CMAKE_CURRENT_SOURCE_DIR}/../ts/node_modules/.bin ${CMAKE_CURRENT_SOURCE_DIR}/../../librpc/ts/node_modules/.bin)
 find_program(BUFS_ESBUILD esbuild HINTS ${BUFS_ESBUILD_HINTS} NO_DEFAULT_PATH)
 add_test(NAME bufs_languages
          COMMAND ${CMAKE_COMMAND} -DBUFSC=$<TARGET_FILE:bufsc> -DGOLDEN=$<TARGET_FILE:bufs_golden>

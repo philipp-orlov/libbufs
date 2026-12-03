@@ -14,8 +14,17 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <psapi.h>
+#else
 #include <sys/mman.h>
 #include <unistd.h>
+#endif
 
 #include <chrono>
 #include <deque>
@@ -304,7 +313,7 @@ void corruption() {
 
     size_t rejected = 0, accepted = 0;
     for (size_t cut = 0; cut < size; cut += 8) {
-        void* copy = std::aligned_alloc(8, align8or(cut));
+        void* copy = std::malloc(align8or(cut));
         std::memcpy(copy, original.data(), cut);
         if (bufs::verify<ev::Everything>(copy, cut))
             ++accepted;
@@ -318,7 +327,7 @@ void corruption() {
     std::vector<uint8_t> work(size);
     accepted = rejected = 0;
     for (int round = 0; round < 20000; ++round) {
-        uint8_t* copy = static_cast<uint8_t*>(std::aligned_alloc(8, size));
+        uint8_t* copy = static_cast<uint8_t*>(std::malloc(size));
         std::memcpy(copy, original.data(), size);
         const int flips = 1 + static_cast<int>(random() % 4);
         for (int f = 0; f < flips; ++f)
@@ -463,6 +472,17 @@ void sizeHintNeverShrinks() {
 // An idle outlier block keeps its pages while it may be reused soon and gives
 // them back once it has been idle for releasePagesAfter.
 size_t residentPages(const uint8_t* p, size_t bytes) {
+#ifdef _WIN32
+    std::vector<PSAPI_WORKING_SET_EX_INFORMATION> info(bytes / 4096);
+    for (size_t i = 0; i < info.size(); ++i)
+        info[i].VirtualAddress = const_cast<uint8_t*>(p) + i * 4096;
+    if (!::QueryWorkingSetEx(::GetCurrentProcess(), info.data(), static_cast<DWORD>(info.size() * sizeof(info[0]))))
+        return 0;
+    size_t valid = 0;
+    for (const PSAPI_WORKING_SET_EX_INFORMATION& page : info)
+        valid += page.VirtualAttributes.Valid;
+    return valid;
+#else
     std::vector<unsigned char> pages(bytes / 4096);
     if (::mincore(const_cast<uint8_t*>(p), bytes, pages.data()) != 0)
         return 0;
@@ -470,6 +490,7 @@ size_t residentPages(const uint8_t* p, size_t bytes) {
     for (unsigned char page : pages)
         resident += page & 1;
     return resident;
+#endif
 }
 
 void idlePagesReleased() {

@@ -8,7 +8,8 @@ if(BUFS_BUILD_TESTS)
     find_program(BUFS_EXAMPLES_NODE node)
     find_program(BUFS_EXAMPLES_DOTNET dotnet HINTS $ENV{DOTNET_ROOT} $ENV{HOME}/.dotnet)
     find_program(BUFS_EXAMPLES_ESBUILD esbuild NO_DEFAULT_PATH
-                 HINTS ${CMAKE_CURRENT_SOURCE_DIR}/../ts/node_modules/.bin ${CMAKE_CURRENT_SOURCE_DIR}/../../librpc/ts/node_modules/.bin)
+                 HINTS ${CMAKE_CURRENT_SOURCE_DIR}/../ts/node_modules/@esbuild/win32-x64 ${CMAKE_CURRENT_SOURCE_DIR}/../../librpc/ts/node_modules/@esbuild/win32-x64
+                       ${CMAKE_CURRENT_SOURCE_DIR}/../ts/node_modules/.bin ${CMAKE_CURRENT_SOURCE_DIR}/../../librpc/ts/node_modules/.bin)
     if(BUFS_EXAMPLES_PYTHON)
         set(args --bufsc $<TARGET_FILE:bufsc> --cpp $<TARGET_FILE:bufs_example_team> --python ${BUFS_EXAMPLES_PYTHON}
                  --work ${CMAKE_CURRENT_BINARY_DIR}/run)

@@ -186,6 +186,8 @@ wrote. The tools needed are optional: a language whose tools are missing (`node`
 
 ## Shared memory
 
+`bufs/shm.hpp` is for Linux only. `bufs/local.hpp` is for POSIX systems only. Windows does not build their tests.
+
 ```cpp
 #include "bufs/shm.hpp"
 
