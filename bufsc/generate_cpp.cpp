@@ -408,7 +408,15 @@ private:
         line("class " + ident(t.name) + "::Builder {");
         line("public:");
         line("    using Table = " + ident(t.name) + ";");
-        line("    Builder(::bufs::MessageBuilder& message, uint32_t table) : bufsMessage_(&message), bufsTable_(table) {}");
+        // A table without fields never uses the message, so its builder keeps no pointer to it.
+        bool usesMessage = false;
+        for (const Field& f : t.fields)
+            if (!f.deprecated)
+                usesMessage = true;
+        if (usesMessage)
+            line("    Builder(::bufs::MessageBuilder& message, uint32_t table) : bufsMessage_(&message), bufsTable_(table) {}");
+        else
+            line("    Builder(::bufs::MessageBuilder&, uint32_t table) : bufsTable_(table) {}");
         line("    uint32_t bufsOffset() const { return bufsTable_; }");
         line("");
         for (const Field& f : t.fields) {
@@ -443,7 +451,8 @@ private:
         }
         line("");
         line("private:");
-        line("    ::bufs::MessageBuilder* bufsMessage_;");
+        if (usesMessage)
+            line("    ::bufs::MessageBuilder* bufsMessage_;");
         line("    uint32_t bufsTable_;");
         line("};");
         line("");
