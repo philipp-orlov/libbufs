@@ -11,7 +11,9 @@ const align4 = (n: number): number => (n + 3) & ~3;
 
 export const HEADER_BYTES = 8;
 
-const textDecoder = new TextDecoder();
+// ignoreBOM: a string field that starts with U+FEFF keeps it. The default decoder takes it for a byte order mark and
+// drops it, so the string read back would differ from the one written.
+const textDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
 const textEncoder = new TextEncoder();
 const scratch = new DataView(new ArrayBuffer(8));
 

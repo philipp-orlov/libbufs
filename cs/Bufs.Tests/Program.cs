@@ -21,9 +21,9 @@ static KitchenInit Reference() => new KitchenInit
 {
     Tag = 0, B = true, Bt = false, I8 = 100, U8 = 7, I16 = 31000, U16 = 1, I32 = 2000000000, U32 = 3000000000, I64 = 9007199254740993,
     U64 = 18446744073709551000UL, F32 = 3.25f, F64 = 1e300, Color = Color.Blue, Text = "héllo ✓ wörld", Vec = ReferenceVec(0),
-    Inner = new InnerInit { N = 42, S = "inner" }, Bytes = new byte[] { 0, 1, 254, 255 }, I8s = new sbyte[] { -128, 127 },
+    Inner = new InnerInit { N = 42, S = "\uFEFFinner" }, Bytes = new byte[] { 0, 1, 254, 255 }, I8s = new sbyte[] { -128, 127 },
     Ints = new[] { -1, 0, 2147483647 }, Longs = new[] { -9223372036854775807, 0, 9223372036854775807 }, Doubles = new[] { 0.5, -1e-300 },
-    Bools = new[] { true, false, true }, Names = new[] { "a", "", "ccc" }, Colors = new[] { Color.Red, Color.Green, Color.Blue },
+    Bools = new[] { true, false, true }, Names = new[] { "a", "", "ccc", "\uFEFF" }, Colors = new[] { Color.Red, Color.Green, Color.Blue },
     Inners = new[] { new InnerInit { N = 1, S = "x" }, new InnerInit { N = 2, S = "y" } }, Vecs = new[] { ReferenceVec(1), ReferenceVec(2) }, Late = 5,
 };
 
@@ -34,10 +34,10 @@ void CheckReference(Kitchen k, string who)
     Check(k.I32 == 2000000000 && k.U32 == 3000000000 && k.I64 == 9007199254740993 && k.U64 == 18446744073709551000UL, $"{who}: wide ints");
     Check(k.F32 == 3.25f && k.F64 == 1e300 && k.Color == Color.Blue && k.Text == "héllo ✓ wörld" && k.Late == 5, $"{who}: float, enum, text");
     Check(k.Vec.X == 1.5f && k.Vec.Tag.SequenceEqual(new byte[] { 1, 2, 3 }) && k.Vec.Flag && k.Vec.Big == -5, $"{who}: struct");
-    Check(k.Inner is { N: 42 } inner && inner.S == "inner", $"{who}: table");
+    Check(k.Inner is { N: 42 } inner && inner.S == "\uFEFFinner", $"{who}: table");
     Check(k.Bytes.SequenceEqual(new byte[] { 0, 1, 254, 255 }) && k.I8s.SequenceEqual(new sbyte[] { -128, 127 }) && k.Ints.SequenceEqual(new[] { -1, 0, 2147483647 }), $"{who}: scalar vectors");
     Check(k.Longs.SequenceEqual(new[] { -9223372036854775807, 0, 9223372036854775807 }) && k.Doubles.SequenceEqual(new[] { 0.5, -1e-300 }), $"{who}: wide vectors");
-    Check(k.Bools.SequenceEqual(new[] { true, false, true }) && k.Names.SequenceEqual(new[] { "a", "", "ccc" }), $"{who}: bool and string vectors");
+    Check(k.Bools.SequenceEqual(new[] { true, false, true }) && k.Names.SequenceEqual(new[] { "a", "", "ccc", "\uFEFF" }), $"{who}: bool and string vectors");
     Check(k.Colors.SequenceEqual(new[] { Color.Red, Color.Green, Color.Blue }) && k.Inners.Length == 2 && k.Inners[1].S == "y", $"{who}: enum and table vectors");
     Check(k.Vecs.Length == 2 && k.Vecs[1].Tag[2] == 5 && k.Vecs[1].Big == -7, $"{who}: struct vector");
 }

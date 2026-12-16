@@ -45,7 +45,7 @@ inline void fillReference(Kitchen::Builder& k) {
     k.setVec(referenceVec(0));
     auto inner = k.initInner();
     inner.setN(42);
-    inner.setS("inner");
+    inner.setS("\xef\xbb\xbfinner");  // starts with U+FEFF, which a reader must keep
     const uint8_t bytes[] = {0, 1, 254, 255};
     k.setBytes(bytes, 4);
     const int8_t i8s[] = {-128, 127};
@@ -60,10 +60,11 @@ inline void fillReference(Kitchen::Builder& k) {
     bools.set(0, true);
     bools.set(1, false);
     bools.set(2, true);
-    auto names = k.initNames(3);
+    auto names = k.initNames(4);
     names.set(0, "a");
     names.set(1, "");
     names.set(2, "ccc");
+    names.set(3, "\xef\xbb\xbf");  // U+FEFF alone
     const Color colors[] = {Color::Red, Color::Green, Color::Blue};
     k.setColors(colors, 3);
     auto inners = k.initInners(2);
@@ -108,14 +109,15 @@ inline std::string checkKitchen(const Kitchen::Reader& k) {
         KITCHEN_EXPECT(k.color() == Color::Blue);
         KITCHEN_EXPECT(k.text() == "h\xc3\xa9llo \xe2\x9c\x93 w\xc3\xb6rld");
         KITCHEN_EXPECT(sameVec(k.vec(), referenceVec(0)));
-        KITCHEN_EXPECT(k.hasInner() && k.inner().n() == 42 && k.inner().s() == "inner");
+        KITCHEN_EXPECT(k.hasInner() && k.inner().n() == 42 && k.inner().s() == "\xef\xbb\xbfinner");
         KITCHEN_EXPECT(k.bytes().size() == 4 && k.bytes()[0] == 0 && k.bytes()[2] == 254 && k.bytes()[3] == 255);
         KITCHEN_EXPECT(k.i8s().size() == 2 && k.i8s()[0] == -128 && k.i8s()[1] == 127);
         KITCHEN_EXPECT(k.ints().size() == 3 && k.ints()[0] == -1 && k.ints()[2] == 2147483647);
         KITCHEN_EXPECT(k.longs().size() == 3 && k.longs()[0] == -9223372036854775807ll && k.longs()[2] == 9223372036854775807ll);
         KITCHEN_EXPECT(k.doubles().size() == 2 && k.doubles()[0] == 0.5 && k.doubles()[1] == -1e-300);
         KITCHEN_EXPECT(k.bools().size() == 3 && k.bools()[0] && !k.bools()[1] && k.bools()[2]);
-        KITCHEN_EXPECT(k.names().size() == 3 && k.names()[0] == "a" && k.names()[1].empty() && k.names()[2] == "ccc");
+        KITCHEN_EXPECT(k.names().size() == 4 && k.names()[0] == "a" && k.names()[1].empty() && k.names()[2] == "ccc" &&
+                        k.names()[3] == "\xef\xbb\xbf");
         KITCHEN_EXPECT(k.colors().size() == 3 && k.colors()[0] == Color::Red && k.colors()[2] == Color::Blue);
         KITCHEN_EXPECT(k.inners().size() == 2 && k.inners()[0].n() == 1 && k.inners()[1].s() == "y");
         KITCHEN_EXPECT(k.vecs().size() == 2 && sameVec(k.vecs()[0], referenceVec(1)) && sameVec(k.vecs()[1], referenceVec(2)));

@@ -32,9 +32,9 @@ def reference_init():
     return dict(
         tag=0, b=True, bt=False, i8=100, u8=7, i16=31000, u16=1, i32=2000000000, u32=3000000000, i64=9007199254740993,
         u64=18446744073709551000, f32=3.25, f64=1e300, color=k.Color.Blue, text="héllo ✓ wörld", vec=vec(0),
-        inner=dict(n=42, s="inner"), bytes=bytes([0, 1, 254, 255]), i8s=[-128, 127], ints=[-1, 0, 2147483647],
+        inner=dict(n=42, s="\ufeffinner"), bytes=bytes([0, 1, 254, 255]), i8s=[-128, 127], ints=[-1, 0, 2147483647],
         longs=[-9223372036854775807, 0, 9223372036854775807], doubles=[0.5, -1e-300], bools=[True, False, True],
-        names=["a", "", "ccc"], colors=[k.Color.Red, k.Color.Green, k.Color.Blue],
+        names=["a", "", "ccc", "\ufeff"], colors=[k.Color.Red, k.Color.Green, k.Color.Blue],
         inners=[dict(n=1, s="x"), dict(n=2, s="y")], vecs=[vec(1), vec(2)], late=5)
 
 
@@ -45,10 +45,10 @@ def check_reference(m, who):
     check(m.f32 == 3.25 and m.f64 == 1e300 and m.color == k.Color.Blue and m.late == 5, f"{who}: float, enum")
     check(m.text == "héllo ✓ wörld", f"{who}: text")
     check(m.vec == vec(0), f"{who}: struct")
-    check(m.inner is not None and m.inner.n == 42 and m.inner.s == "inner", f"{who}: table")
+    check(m.inner is not None and m.inner.n == 42 and m.inner.s == "\ufeffinner", f"{who}: table")
     check(m.bytes == bytes([0, 1, 254, 255]) and m.i8s == [-128, 127] and m.ints == [-1, 0, 2147483647], f"{who}: scalar vectors")
     check(m.longs == [-9223372036854775807, 0, 9223372036854775807] and m.doubles == [0.5, -1e-300], f"{who}: wide vectors")
-    check(m.bools == [True, False, True] and m.names == ["a", "", "ccc"], f"{who}: bool and string vectors")
+    check(m.bools == [True, False, True] and m.names == ["a", "", "ccc", "\ufeff"], f"{who}: bool and string vectors")
     check(m.colors == [k.Color.Red, k.Color.Green, k.Color.Blue], f"{who}: enum vector")
     check([i.n for i in m.inners] == [1, 2] and m.inners[1].s == "y", f"{who}: table vector")
     check(m.vecs == [vec(1), vec(2)], f"{who}: struct vector")
@@ -75,7 +75,7 @@ check_reference(k.Kitchen.decode(ref), "Python round trip")
 check_defaults(k.Kitchen.decode(defaults), "Python round trip")
 check(ref == read("cpp_ref.bin"), "the encoding is byte for byte what C++ writes")
 check(defaults == read("cpp_defaults.bin"), "the defaults encoding is byte for byte what C++ writes")
-check(k.Kitchen.decode(ref).to_dict()["inner"] == {"n": 42, "s": "inner"}, "to_dict")
+check(k.Kitchen.decode(ref).to_dict()["inner"] == {"n": 42, "s": "\ufeffinner"}, "to_dict")
 
 # a malformed message raises instead of reading outside itself
 for bad, what in ((ref[:20], "truncated"), (b"\x00" * 16, "zeroes"), (read("cpp_ref.bin")[:-8] + b"\xff" * 8, "garbage tail")):

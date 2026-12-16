@@ -25,9 +25,9 @@ const sameVec = (a: Vec, b: Vec): boolean => a.x === b.x && a.y === b.y && a.z =
 const reference: KitchenInit = {
   tag: 0, b: true, bt: false, i8: 100, u8: 7, i16: 31000, u16: 1, i32: 2000000000, u32: 3000000000, i64: 9007199254740993n,
   u64: 18446744073709551000n, f32: 3.25, f64: 1e300, color: Color.Blue, text: 'héllo ✓ wörld', vec: vec(0),
-  inner: { n: 42, s: 'inner' }, bytes: new Uint8Array([0, 1, 254, 255]), i8s: [-128, 127], ints: [-1, 0, 2147483647],
+  inner: { n: 42, s: '\uFEFFinner' }, bytes: new Uint8Array([0, 1, 254, 255]), i8s: [-128, 127], ints: [-1, 0, 2147483647],
   longs: [-9223372036854775807n, 0n, 9223372036854775807n], doubles: [0.5, -1e-300], bools: [true, false, true],
-  names: ['a', '', 'ccc'], colors: [Color.Red, Color.Green, Color.Blue], inners: [{ n: 1, s: 'x' }, { n: 2, s: 'y' }],
+  names: ['a', '', 'ccc', '\uFEFF'], colors: [Color.Red, Color.Green, Color.Blue], inners: [{ n: 1, s: 'x' }, { n: 2, s: 'y' }],
   vecs: [vec(1), vec(2)], late: 5,
 };
 
@@ -38,10 +38,10 @@ function checkReference(m: Kitchen, who: string): void {
   check(m.f32 === 3.25 && m.f64 === 1e300 && m.color === Color.Blue && m.late === 5, `${who}: float, enum`);
   check(m.text === 'héllo ✓ wörld', `${who}: text`);
   check(sameVec(m.vec, vec(0)), `${who}: struct`);
-  check(m.inner !== null && m.inner.n === 42 && m.inner.s === 'inner', `${who}: table`);
+  check(m.inner !== null && m.inner.n === 42 && m.inner.s === '\uFEFFinner', `${who}: table`);
   check(same(m.bytes, [0, 1, 254, 255]) && same(m.i8s, [-128, 127]) && same(m.ints, [-1, 0, 2147483647]), `${who}: scalar vectors`);
   check(same(m.longs, [-9223372036854775807n, 0n, 9223372036854775807n]) && same(m.doubles, [0.5, -1e-300]), `${who}: wide vectors`);
-  check(same(m.bools, [true, false, true]) && same(m.names, ['a', '', 'ccc']), `${who}: bool and string vectors`);
+  check(same(m.bools, [true, false, true]) && same(m.names, ['a', '', 'ccc', '\uFEFF']), `${who}: bool and string vectors`);
   check(same(m.colors, [Color.Red, Color.Green, Color.Blue]), `${who}: enum vector`);
   check(m.inners.length === 2 && m.inners[0].n === 1 && m.inners[1].s === 'y', `${who}: table vector`);
   check(m.vecs.length === 2 && sameVec(m.vecs[0], vec(1)) && sameVec(m.vecs[1], vec(2)), `${who}: struct vector`);
